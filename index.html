@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>CATCHLOG</title>
+<style>
+:root{
+  /* 配色トークン: 濃藍 × 金 (スペース版CATCHLOGと共通) */
+  --navy-950:#050f22; --navy-900:#081a38; --navy-800:#0a2348; --navy-700:#10315f;
+  --gold:#c9a227; --gold-bright:#e8c85a; --gold-dim:rgba(201,162,39,.35);
+  --ink:#eef3fa; --ink-sub:#a9bcd8; --ink-mute:#7e93b5;
+  --surface:rgba(16,42,84,.72); --surface-2:rgba(10,30,63,.85);
+  --line:rgba(169,188,216,.18);
+  --danger:#ff8f8f; --ok:#8fe3b0;
+  /* 余白トークン */
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px;
+  /* 角丸・影トークン */
+  --r-s:8px; --r-m:12px; --r-l:18px;
+  --shadow-card:0 10px 28px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.35);
+  --shadow-pop:0 4px 14px rgba(0,0,0,.5);
+  --fs-min:12px;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html{font-size:16px}
+body{
+  margin:0; color:var(--ink);
+  font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+  background:
+    radial-gradient(120% 60% at 50% -10%, #14467e 0%, transparent 60%),
+    linear-gradient(180deg, var(--navy-800) 0%, var(--navy-900) 45%, var(--navy-950) 100%);
+  background-attachment:fixed;
+  min-height:100vh;
+}
+button,input,select,textarea{font:inherit; color:inherit}
+.hidden{display:none !important}
+
+/* ---------- ヘッダー ---------- */
+header{
+  position:sticky; top:0; z-index:20;
+  backdrop-filter:blur(10px); background:rgba(5,15,34,.78);
+  border-bottom:1px solid var(--gold-dim);
+}
+.header-in{max-width:880px; margin:0 auto; padding:var(--sp-3) var(--sp-4); display:flex; align-items:center; gap:var(--sp-3)}
+.logo{
+  font-weight:800; letter-spacing:.14em; font-size:20px; line-height:1;
+  color:var(--gold-bright);
+}
+.logo small{display:block; font-size:var(--fs-min); letter-spacing:.3em; color:var(--ink-sub); font-weight:600; margin-top:3px}
+.header-in .spacer{flex:1}
+.btn{
+  appearance:none; border:1px solid var(--gold-dim); background:rgba(201,162,39,.12);
+  color:var(--gold-bright); border-radius:999px; padding:8px 16px; font-size:13px; font-weight:700;
+  cursor:pointer; min-height:40px;
+}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:linear-gradient(180deg,#dcbc4a,#b8911f); color:#231a02; border-color:transparent; width:100%; font-size:15px; min-height:48px}
+.btn.ghost{background:transparent; color:var(--ink-sub); border-color:var(--line)}
+
+main{max-width:880px; margin:0 auto; padding:var(--sp-4) var(--sp-4) var(--sp-6)}
+section{margin-bottom:var(--sp-5)}
+h2{
+  font-size:14px; letter-spacing:.18em; color:var(--gold-bright); margin:0 0 var(--sp-3);
+  display:flex; align-items:center; gap:var(--sp-2);
+}
+h2::after{content:""; flex:1; height:1px; background:linear-gradient(90deg,var(--gold-dim),transparent)}
+.card{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--r-l);
+  box-shadow:var(--shadow-card); padding:var(--sp-4);
+}
+.msg{font-size:13px; margin-top:var(--sp-3); min-height:1.2em}
+.msg.err{color:var(--danger)} .msg.ok{color:var(--ok)}
+
+/* ---------- ログイン ---------- */
+.login-wrap{max-width:420px; margin:8vh auto 0}
+.login-wrap .card{padding:var(--sp-5)}
+.login-title{font-size:22px; font-weight:800; letter-spacing:.12em; color:var(--gold-bright); text-align:center; margin:0 0 var(--sp-2)}
+.login-sub{text-align:center; color:var(--ink-sub); font-size:13px; margin:0 0 var(--sp-5)}
+label{display:block; font-size:var(--fs-min); color:var(--ink-sub); letter-spacing:.08em; margin:0 0 var(--sp-1)}
+.field{margin-bottom:var(--sp-4)}
+input[type=email],input[type=password],input[type=text],input[type=number],input[type=date],input[type=time],select,textarea{
+  width:100%; background:var(--surface-2); border:1px solid var(--line); border-radius:var(--r-m);
+  padding:11px 12px; font-size:15px; color:var(--ink); outline:none; min-height:44px;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--gold); box-shadow:0 0 0 3px rgba(201,162,39,.18)}
+textarea{min-height:64px; resize:vertical}
+
+/* ---------- サマリーチップ ---------- */
+.chips{display:flex; flex-wrap:wrap; gap:var(--sp-2)}
+.chip{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--r-m);
+  padding:var(--sp-2) var(--sp-3); box-shadow:var(--shadow-pop); min-width:96px;
+}
+.chip .k{font-size:var(--fs-min); color:var(--ink-sub); letter-spacing:.06em}
+.chip .v{font-size:22px; font-weight:800; line-height:1.15}
+.chip .v small{font-size:12px; color:var(--ink-sub); font-weight:600}
+
+/* ---------- 集計テーブル ---------- */
+table{width:100%; border-collapse:collapse; font-size:14px}
+th,td{padding:8px 6px; border-bottom:1px solid var(--line); text-align:left; vertical-align:middle}
+th{font-size:var(--fs-min); color:var(--ink-sub); letter-spacing:.08em; font-weight:600}
+td.num,th.num{text-align:right; font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:none}
+
+/* ---------- 釣果カード ---------- */
+.catch-card{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--r-l);
+  box-shadow:var(--shadow-card); padding:var(--sp-4); margin-bottom:var(--sp-3);
+  display:flex; gap:var(--sp-4); align-items:flex-start;
+}
+.size-num{
+  font-size:44px; font-weight:900; line-height:.95; letter-spacing:-.01em; white-space:nowrap;
+  background:linear-gradient(180deg,#fff6da 0%,#ffe9a8 30%,#9fd4ec 78%,#5ea9d6 100%);
+  -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; color:transparent;
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.85)) drop-shadow(0 6px 14px rgba(0,0,0,.55));
+}
+.size-num small{font-size:16px; font-weight:800}
+.catch-main{flex:1; min-width:0}
+.catch-head{display:flex; flex-wrap:wrap; gap:var(--sp-2); align-items:baseline}
+.species{font-size:18px; font-weight:800}
+.date{color:var(--ink-sub); font-size:13px}
+.badge{
+  font-size:var(--fs-min); border:1px solid var(--gold-dim); color:var(--gold-bright);
+  border-radius:999px; padding:2px 8px; letter-spacing:.05em;
+}
+.badge.record{background:rgba(201,162,39,.18); font-weight:700}
+.meta{color:var(--ink-sub); font-size:13px; margin-top:var(--sp-1); line-height:1.55; overflow-wrap:anywhere}
+.meta b{color:var(--ink); font-weight:600}
+.note{font-size:13px; margin-top:var(--sp-1); line-height:1.55; overflow-wrap:anywhere}
+
+/* ---------- フォーム ---------- */
+.grid{display:grid; grid-template-columns:1fr 1fr; gap:var(--sp-3) var(--sp-4)}
+.grid .wide{grid-column:1 / -1}
+@media (max-width:560px){ .grid{grid-template-columns:1fr} .size-num{font-size:36px} }
+.check{display:flex; align-items:center; gap:var(--sp-2); font-size:14px; color:var(--ink); min-height:44px}
+.check input{width:20px; height:20px; accent-color:var(--gold)}
+.form-actions{margin-top:var(--sp-4)}
+
+/* ---------- リスト ---------- */
+.simple-list{display:flex; flex-direction:column; gap:var(--sp-2)}
+.simple-row{
+  display:flex; justify-content:space-between; gap:var(--sp-3); align-items:baseline;
+  background:var(--surface-2); border:1px solid var(--line); border-radius:var(--r-m); padding:var(--sp-2) var(--sp-3);
+  font-size:14px;
+}
+.simple-row .sub{color:var(--ink-sub); font-size:12px}
+.class-chips{display:flex; flex-wrap:wrap; gap:var(--sp-2); margin-bottom:var(--sp-3)}
+footer{max-width:880px; margin:0 auto; padding:0 var(--sp-4) var(--sp-6); color:var(--ink-mute); font-size:var(--fs-min); line-height:1.7}
+.loading{color:var(--ink-sub); font-size:14px; padding:var(--sp-4) 0}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-in">
+    <div class="logo">CATCHLOG<small>釣果日記</small></div>
+    <div class="spacer"></div>
+    <button id="logoutBtn" class="btn hidden" type="button">ログアウト</button>
+  </div>
+</header>
+
+<main>
+  <!-- ログイン -->
+  <div id="loginView" class="login-wrap hidden">
+    <div class="card">
+      <p class="login-title">CATCHLOG</p>
+      <p class="login-sub">ログインすると釣果が見られます</p>
+      <form id="loginForm">
+        <div class="field">
+          <label for="email">メールアドレス</label>
+          <input type="email" id="email" autocomplete="username" required>
+        </div>
+        <div class="field">
+          <label for="password">パスワード</label>
+          <input type="password" id="password" autocomplete="current-password" required>
+        </div>
+        <button class="btn primary" type="submit">ログイン</button>
+        <p id="loginMsg" class="msg"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- アプリ本体 (ログイン後のみ表示) -->
+  <div id="appView" class="hidden">
+    <p id="loadMsg" class="loading">読み込み中…</p>
+
+    <section id="summarySec" class="hidden">
+      <h2>サマリー</h2>
+      <div class="chips" id="summaryChips"></div>
+    </section>
+
+    <section id="statsSec" class="hidden">
+      <h2>魚種別・年別</h2>
+      <div class="card">
+        <table>
+          <thead><tr><th>魚種</th><th class="num">匹数</th><th class="num">最大</th><th>最近</th></tr></thead>
+          <tbody id="speciesBody"></tbody>
+        </table>
+        <table style="margin-top:var(--sp-3)">
+          <thead><tr><th>年</th><th class="num">日記釣果</th></tr></thead>
+          <tbody id="yearBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>釣果を記録</h2>
+      <div class="card">
+        <form id="catchForm">
+          <div class="grid">
+            <div class="field"><label for="fDate">日付 *</label><input type="date" id="fDate" required></div>
+            <div class="field"><label for="fTime">時刻</label><input type="time" id="fTime"></div>
+            <div class="field"><label for="fSpecies">魚種 *</label><input type="text" id="fSpecies" list="speciesList" required><datalist id="speciesList"></datalist></div>
+            <div class="field"><label for="fSize">サイズ (cm)</label><input type="number" id="fSize" step="0.1" min="0" inputmode="decimal"></div>
+            <div class="field"><label for="fPlace">場所</label><input type="text" id="fPlace"></div>
+            <div class="field"><label for="fCoarse">場所区分</label>
+              <select id="fCoarse">
+                <option value="">（未選択）</option>
+                <option value="堤防">堤防</option>
+                <option value="河口護岸">河口護岸</option>
+                <option value="サーフ">サーフ</option>
+                <option value="水戸口突堤">水戸口突堤</option>
+                <option value="磯">磯</option>
+                <option value="汽水湖河口">汽水湖河口</option>
+              </select>
+            </div>
+            <div class="field"><label for="fLure">ルアー</label><input type="text" id="fLure"></div>
+            <div class="field"><label for="fAction">ヒットアクション</label><input type="text" id="fAction"></div>
+            <div class="field wide"><label for="fNote">メモ</label><textarea id="fNote"></textarea></div>
+            <div class="field"><label class="check"><input type="checkbox" id="fRecord"> 自己記録更新</label></div>
+            <div class="field"><label for="fPrev">更新前の記録 (cm)</label><input type="number" id="fPrev" step="0.1" min="0" inputmode="decimal"></div>
+          </div>
+          <div class="form-actions"><button class="btn primary" type="submit" id="saveBtn">保存する（海況を自動で付けます）</button></div>
+          <p id="formMsg" class="msg"></p>
+        </form>
+      </div>
+    </section>
+
+    <section id="listSec" class="hidden">
+      <h2>釣果一覧</h2>
+      <div id="catchList"></div>
+    </section>
+
+    <section id="simpleSec" class="hidden">
+      <h2>簡易カウント</h2>
+      <div class="card">
+        <div class="simple-list" id="simpleList"></div>
+        <p class="meta" id="simpleTotal" style="margin-top:var(--sp-3)"></p>
+      </div>
+    </section>
+
+    <section id="sogeSec" class="hidden">
+      <h2>ソゲ年次申告</h2>
+      <div class="card">
+        <table>
+          <thead><tr><th>年</th><th class="num">申告数</th><th class="num">サーフ</th><th class="num">堤防</th></tr></thead>
+          <tbody id="sogeBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="classSec" class="hidden">
+      <h2>釣行日分類</h2>
+      <div class="card">
+        <div class="class-chips" id="classChips"></div>
+        <div class="simple-list" id="classList"></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  CATCHLOG Web版（初版）／ 正本データは Supabase にあります。未ログインではデータは表示されません。
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script id="cl-stats">
+/* 集計ロジック (純粋関数。DOM非依存) */
+function clComputeStats(catches, simpleCounts, sogeReports, tripClasses) {
+  catches = catches || []; simpleCounts = simpleCounts || [];
+  sogeReports = sogeReports || []; tripClasses = tripClasses || [];
+  var spMap = {}, yrMap = {};
+  catches.forEach(function(c){
+    var s = spMap[c.species] || (spMap[c.species] = {name:c.species, count:0, max:null, latest:null});
+    s.count++;
+    var sz = (c.size_cm === null || c.size_cm === undefined) ? null : Number(c.size_cm);
+    if (sz !== null && (s.max === null || sz > s.max)) s.max = sz;
+    if (!s.latest || c.catch_date > s.latest) s.latest = c.catch_date;
+    var y = String(c.catch_date).slice(0,4);
+    yrMap[y] = (yrMap[y] || 0) + 1;
+  });
+  var species = Object.keys(spMap).map(function(k){ return spMap[k]; })
+    .sort(function(a,b){ return b.count - a.count || (b.max||0) - (a.max||0); });
+  var years = Object.keys(yrMap).sort().map(function(y){ return {year:y, count:yrMap[y]}; });
+  var simpleTotal = simpleCounts.reduce(function(a,r){ return a + (r.fish_count||0); }, 0);
+  var sogeTotal = sogeReports.reduce(function(a,r){ return a + (r.fish_count||0); }, 0);
+  var classMap = {};
+  tripClasses.forEach(function(r){ classMap[r.category] = (classMap[r.category]||0) + 1; });
+  var cwmCount = catches.filter(function(c){ return c.cwm_wave_m !== null && c.cwm_wave_m !== undefined; }).length;
+  return {
+    diary: catches.length,
+    species: species,
+    years: years,
+    simpleRows: simpleCounts.length,
+    simpleTotal: simpleTotal,
+    sogeTotal: sogeTotal,
+    layer3: catches.length + simpleTotal + sogeTotal,
+    cwmCount: cwmCount,
+    classMap: classMap,
+    tripDays: tripClasses.length
+  };
+}
+</script>
+<script>
+/* ================= CATCHLOG Web版 初版 =================
+   正本は Supabase。ログイン (RLS) で守り、未ログインでは何も見せない。
+   秘密鍵 (service_role 等) は置かない。使うのは publishable key のみ。 */
+var SUPABASE_URL = "https://fionxnakpwcrdglmnmwu.supabase.co";
+var SUPABASE_KEY = "sb_publishable_oKjU1ZMsmYPQNiBKyFphew_S8moy7DD";
+var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+/* 海況取得グリッド: 車力沖 (スペース版/TIDEREAD と同一の沖グリッド)。
+   座標そのものは画面に表示しない。 */
+var SEA_LAT = 40.95, SEA_LON = 140.29;
+
+var $ = function(id){ return document.getElementById(id); };
+function esc(s){
+  return String(s === null || s === undefined ? "" : s)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+function fmtNum(v, digits){
+  if (v === null || v === undefined || v === "") return "―";
+  var n = Number(v); if (isNaN(n)) return "―";
+  return digits === undefined ? String(n) : n.toFixed(digits);
+}
+
+/* ---------- 認証 ---------- */
+var currentUser = null;
+
+async function refreshSession(){
+  var res = await sb.auth.getSession();
+  currentUser = res.data.session ? res.data.session.user : null;
+  render();
+}
+sb.auth.onAuthStateChange(function(){ refreshSession(); });
+
+function render(){
+  var loggedIn = !!currentUser;
+  $("loginView").classList.toggle("hidden", loggedIn);
+  $("appView").classList.toggle("hidden", !loggedIn);
+  $("logoutBtn").classList.toggle("hidden", !loggedIn);
+  if (loggedIn) loadAll();
+}
+
+$("loginForm").addEventListener("submit", async function(e){
+  e.preventDefault();
+  var msg = $("loginMsg"); msg.textContent = ""; msg.className = "msg";
+  var res = await sb.auth.signInWithPassword({
+    email: $("email").value.trim(),
+    password: $("password").value
+  });
+  if (res.error){
+    msg.textContent = "ログインできませんでした。メールアドレスとパスワードを確認してください。";
+    msg.classList.add("err");
+  }
+});
+$("logoutBtn").addEventListener("click", async function(){ await sb.auth.signOut(); });
+
+/* ---------- データ読み込み ---------- */
+var CLASS_LABEL = {flat:"フラット狙い", other:"その他", soge:"ソゲ", blank:"ボウズ", scouting:"下見", notgone:"行かなかった"};
+
+async function loadAll(){
+  var lm = $("loadMsg");
+  lm.textContent = "読み込み中…"; lm.classList.remove("hidden");
+  try {
+    var results = await Promise.all([
+      sb.from("catches").select("*").order("catch_date",{ascending:false}).order("catch_time",{ascending:false, nullsFirst:false}).limit(1000),
+      sb.from("simple_counts").select("*").order("count_date",{ascending:false}).limit(1000),
+      sb.from("soge_reports").select("*").order("report_year",{ascending:true}),
+      sb.from("trip_day_classes").select("*").order("class_date",{ascending:false}).limit(1000)
+    ]);
+    for (var i=0;i<results.length;i++){
+      if (results[i].error) throw results[i].error;
+    }
+    var catches = results[0].data, simple = results[1].data,
+        soge = results[2].data, classes = results[3].data;
+    var stats = clComputeStats(catches, simple, soge, classes);
+    renderSummary(stats);
+    renderStats(stats);
+    renderCatches(catches);
+    renderSimple(simple, stats);
+    renderSoge(soge);
+    renderClasses(classes, stats);
+    var dl = $("speciesList");
+    dl.innerHTML = stats.species.map(function(s){ return '<option value="'+esc(s.name)+'">'; }).join("");
+    lm.classList.add("hidden");
+  } catch(err){
+    lm.textContent = "読み込みに失敗しました: " + (err && err.message ? err.message : err);
+  }
+}
+
+function renderSummary(st){
+  var chips = [
+    ["総釣果（3層）", st.layer3, "匹"],
+    ["日記釣果", st.diary, "件"],
+    ["簡易カウント", st.simpleTotal, "匹"],
+    ["ソゲ申告", st.sogeTotal, "匹"],
+    ["CWM並記", st.cwmCount, "件"],
+    ["分類した日", st.tripDays, "日"],
+    ["ボウズ", (st.classMap.blank||0), "日"]
+  ];
+  $("summaryChips").innerHTML = chips.map(function(c){
+    return '<div class="chip"><div class="k">'+esc(c[0])+'</div><div class="v">'+c[1]+' <small>'+c[2]+'</small></div></div>';
+  }).join("");
+  $("summarySec").classList.remove("hidden");
+}
+
+function renderStats(st){
+  $("speciesBody").innerHTML = st.species.map(function(s){
+    return "<tr><td>"+esc(s.name)+"</td><td class='num'>"+s.count+"</td><td class='num'>"+
+      (s.max===null?"―":fmtNum(s.max,1)+" cm")+"</td><td>"+esc(s.latest||"")+"</td></tr>";
+  }).join("");
+  $("yearBody").innerHTML = st.years.map(function(y){
+    return "<tr><td>"+esc(y.year)+"年</td><td class='num'>"+y.count+"</td></tr>";
+  }).join("");
+  $("statsSec").classList.remove("hidden");
+}
+
+function seaLine(c){
+  var parts = [];
+  if (c.wave_height_m !== null && c.wave_height_m !== undefined) parts.push("波 "+fmtNum(c.wave_height_m,2)+"m");
+  if (c.wind_dir) parts.push("風 "+esc(c.wind_dir)+(c.wind_speed_kmh!=null?" "+fmtNum(c.wind_speed_kmh,1)+"km/h":""));
+  if (c.water_temp_c !== null && c.water_temp_c !== undefined) parts.push("水温 "+fmtNum(c.water_temp_c,1)+"℃");
+  if (c.tide_name) parts.push(esc(c.tide_name));
+  if (c.cwm_wave_m !== null && c.cwm_wave_m !== undefined) parts.push("CWM "+fmtNum(c.cwm_wave_m,3)+"m");
+  return parts.join(" ／ ");
+}
+
+function renderCatches(catches){
+  var box = $("catchList");
+  if (!catches.length){ box.innerHTML = '<div class="card">まだ釣果がありません。</div>'; }
+  else {
+    box.innerHTML = catches.map(function(c){
+      var sizeHtml = (c.size_cm === null || c.size_cm === undefined)
+        ? '<div class="size-num">―</div>'
+        : '<div class="size-num">'+fmtNum(c.size_cm, (Number(c.size_cm)%1===0?0:1))+'<small>cm</small></div>';
+      var place = [c.place, c.place_coarse].filter(Boolean).map(esc).join("（") ;
+      if (c.place && c.place_coarse) place = esc(c.place)+"（"+esc(c.place_coarse)+"）";
+      else place = esc(c.place || c.place_coarse || "");
+      var meta = [];
+      if (place) meta.push("場所 <b>"+place+"</b>");
+      if (c.lure) meta.push("ルアー <b>"+esc(c.lure)+"</b>");
+      if (c.hit_action) meta.push(esc(c.hit_action));
+      var sea = seaLine(c);
+      return '<article class="catch-card">'+sizeHtml+
+        '<div class="catch-main"><div class="catch-head"><span class="species">'+esc(c.species)+'</span>'+
+        '<span class="date">'+esc(c.catch_date)+(c.catch_time?" "+esc(String(c.catch_time).slice(0,5)):"")+'</span>'+
+        (c.is_record_break?'<span class="badge record">記録更新</span>':"")+'</div>'+
+        (meta.length?'<div class="meta">'+meta.join(" ／ ")+'</div>':"")+
+        (sea?'<div class="meta">'+sea+'</div>':"")+
+        (c.note?'<div class="note">'+esc(c.note)+'</div>':"")+
+        '</div></article>';
+    }).join("");
+  }
+  $("listSec").classList.remove("hidden");
+}
+
+function renderSimple(simple, st){
+  $("simpleList").innerHTML = simple.map(function(r){
+    return '<div class="simple-row"><span>'+esc(r.count_date)+'　<b>'+esc(r.species)+'</b>'+
+      '<span class="sub">　'+esc(r.place_coarse || r.place || "")+'</span></span><span><b>'+r.fish_count+'</b> 匹</span></div>';
+  }).join("") || '<div class="simple-row">記録なし</div>';
+  $("simpleTotal").textContent = "合計 " + st.simpleTotal + " 匹（" + st.simpleRows + " 行）";
+  $("simpleSec").classList.remove("hidden");
+}
+
+function renderSoge(soge){
+  $("sogeBody").innerHTML = soge.map(function(r){
+    return "<tr><td>"+r.report_year+"年</td><td class='num'>"+r.fish_count+"</td><td class='num'>"+
+      fmtNum(r.surf_count)+"</td><td class='num'>"+fmtNum(r.teito_count)+"</td></tr>";
+  }).join("");
+  $("sogeSec").classList.remove("hidden");
+}
+
+function renderClasses(classes, st){
+  var order = ["flat","other","soge","blank","scouting","notgone"];
+  $("classChips").innerHTML = order.filter(function(k){ return st.classMap[k]; }).map(function(k){
+    return '<div class="chip"><div class="k">'+esc(CLASS_LABEL[k])+'</div><div class="v">'+st.classMap[k]+' <small>日</small></div></div>';
+  }).join("");
+  $("classList").innerHTML = classes.slice(0,30).map(function(r){
+    return '<div class="simple-row"><span>'+esc(r.class_date)+'</span><span>'+esc(CLASS_LABEL[r.category]||r.category)+'</span></div>';
+  }).join("") || '<div class="simple-row">記録なし</div>';
+  $("classSec").classList.remove("hidden");
+}
+
+/* ---------- 海況の自動取得 (Open-Meteo、車力沖グリッド) ---------- */
+var DIR16 = ["北","北北東","北東","東北東","東","東南東","南東","南南東","南","南南西","南西","西南西","西","西北西","北西","北北西"];
+function dirLabel(deg){
+  if (deg === null || deg === undefined || isNaN(deg)) return null;
+  return DIR16[Math.round(deg/22.5) % 16];
+}
+function swellStrength(h){
+  if (h === null || h === undefined || isNaN(h)) return null;
+  if (h < 0.3) return "弱い";
+  if (h < 0.6) return "やや弱い";
+  if (h < 1.0) return "普通";
+  if (h < 1.5) return "やや強い";
+  return "強い";
+}
+function addDays(dateStr, d){
+  var t = new Date(dateStr+"T00:00:00+09:00"); t.setDate(t.getDate()+d);
+  var m = ("0"+(t.getMonth()+1)).slice(-2), dd = ("0"+t.getDate()).slice(-2);
+  return t.getFullYear()+"-"+m+"-"+dd;
+}
+function pickHour(hourly, key, dateStr, hour){
+  if (!hourly || !hourly.time || !hourly[key]) return null;
+  var target = dateStr+"T"+("0"+hour).slice(-2)+":00";
+  var i = hourly.time.indexOf(target);
+  if (i < 0) return null;
+  var v = hourly[key][i];
+  return (v === null || v === undefined) ? null : v;
+}
+function dayMean(hourly, key, dateStr){
+  if (!hourly || !hourly.time || !hourly[key]) return null;
+  var sum=0, n=0;
+  for (var i=0;i<hourly.time.length;i++){
+    if (hourly.time[i].slice(0,10) === dateStr){
+      var v = hourly[key][i];
+      if (v !== null && v !== undefined){ sum += v; n++; }
+    }
+  }
+  return n ? sum/n : null;
+}
+function roundN(v, d){ return (v === null || v === undefined || isNaN(v)) ? null : Math.round(v*Math.pow(10,d))/Math.pow(10,d); }
+
+/* 指定日の海況を取得する。取れなければ null を返す (推測で埋めない)。 */
+async function fetchSea(dateStr, timeStr){
+  try {
+    var marineUrl = "https://marine-api.open-meteo.com/v1/marine?latitude="+SEA_LAT+"&longitude="+SEA_LON+
+      "&hourly=wave_height,wave_period,wave_direction,swell_wave_height,swell_wave_period,sea_surface_temperature"+
+      "&start_date="+addDays(dateStr,-3)+"&end_date="+dateStr+"&timezone=Asia%2FTokyo";
+    var wxUrl = "https://api.open-meteo.com/v1/forecast?latitude="+SEA_LAT+"&longitude="+SEA_LON+
+      "&hourly=temperature_2m,relative_humidity_2m,surface_pressure,wind_speed_10m,wind_direction_10m"+
+      "&start_date="+addDays(dateStr,-1)+"&end_date="+dateStr+"&timezone=Asia%2FTokyo";
+    var rs = await Promise.all([fetch(marineUrl), fetch(wxUrl)]);
+    if (!rs[0].ok || !rs[1].ok) return null;
+    var mj = await rs[0].json(), wj = await rs[1].json();
+    var mh = mj.hourly, wh = wj.hourly;
+    if (!mh || !wh) return null;
+    var hasTime = !!timeStr;
+    var hour = hasTime ? Number(timeStr.slice(0,2)) : 5;
+    function pick(srcHourly, key){
+      return hasTime ? pickHour(srcHourly, key, dateStr, hour) : dayMean(srcHourly, key, dateStr);
+    }
+    var wave = pick(mh, "wave_height");
+    if (wave === null) return null; /* 波が取れない日は海況なしで保存する */
+    var swellH = pick(mh, "swell_wave_height");
+    var wt = pick(mh, "sea_surface_temperature");
+    var wtPrev = pickHour(mh, "sea_surface_temperature", addDays(dateStr,-1), hour);
+    var wtPrev3 = pickHour(mh, "sea_surface_temperature", addDays(dateStr,-3), hour);
+    var pNow = pick(wh, "surface_pressure");
+    var pPrev = pickHour(wh, "surface_pressure", hour >= 3 ? dateStr : addDays(dateStr,-1), (hour+21)%24);
+    var windDeg = pick(wh, "wind_direction_10m");
+    return {
+      wave_height_m: roundN(wave, 2),
+      wind_dir: dirLabel(windDeg),
+      wind_speed_kmh: roundN(pick(wh, "wind_speed_10m"), 1),
+      air_temp_c: roundN(pick(wh, "temperature_2m"), 1),
+      pressure_hpa: roundN(pNow, 1),
+      pressure_delta_hpa: (pNow !== null && pPrev !== null) ? roundN(pNow - pPrev, 1) : null,
+      humidity_pct: (function(){ var h = pick(wh,"relative_humidity_2m"); return h===null?null:Math.round(h); })(),
+      swell_height_m: roundN(swellH, 2),
+      swell_period_s: roundN(pick(mh, "swell_wave_period"), 1),
+      swell_strength: swellStrength(swellH),
+      water_temp_c: roundN(wt, 1),
+      water_temp_delta_c: (wt !== null && wtPrev !== null) ? roundN(wt - wtPrev, 1) : null,
+      water_temp_delta_3d_c: (wt !== null && wtPrev3 !== null) ? roundN(wt - wtPrev3, 1) : null
+    };
+  } catch(e){
+    return null;
+  }
+}
+
+/* ---------- 釣果の保存 ---------- */
+$("catchForm").addEventListener("submit", async function(e){
+  e.preventDefault();
+  if (!currentUser) return;
+  var msg = $("formMsg"); msg.className = "msg"; msg.textContent = "";
+  var btn = $("saveBtn"); btn.disabled = true; btn.textContent = "海況を取得して保存中…";
+  var dateStr = $("fDate").value;
+  var timeStr = $("fTime").value || null;
+  var row = {
+    owner_id: currentUser.id,
+    visibility: "private",
+    catch_date: dateStr,
+    catch_time: timeStr ? timeStr+":00" : null,
+    species: $("fSpecies").value.trim(),
+    size_cm: $("fSize").value === "" ? null : Number($("fSize").value),
+    place: $("fPlace").value.trim() || null,
+    place_coarse: $("fCoarse").value || null,
+    lure: $("fLure").value.trim() || null,
+    hit_action: $("fAction").value.trim() || null,
+    note: $("fNote").value.trim() || null,
+    is_record_break: $("fRecord").checked,
+    prev_record_cm: $("fPrev").value === "" ? null : Number($("fPrev").value)
+  };
+  var sea = await fetchSea(dateStr, timeStr);
+  var seaAttached = false;
+  if (sea){
+    Object.keys(sea).forEach(function(k){ if (sea[k] !== null && sea[k] !== undefined) row[k] = sea[k]; });
+    seaAttached = true;
+  }
+  var res = await sb.from("catches").insert(row);
+  btn.disabled = false; btn.textContent = "保存する（海況を自動で付けます）";
+  if (res.error){
+    msg.textContent = "保存に失敗しました: " + res.error.message;
+    msg.classList.add("err");
+    return;
+  }
+  msg.textContent = seaAttached ? "保存しました。海況も付けました。" : "保存しました（この日の海況は取得できなかったため、海況なしで保存しました）。";
+  msg.classList.add("ok");
+  e.target.reset();
+  loadAll();
+});
+
+/* 初期表示 */
+(function init(){
+  var d = new Date();
+  var m = ("0"+(d.getMonth()+1)).slice(-2), dd = ("0"+d.getDate()).slice(-2);
+  $("fDate").value = d.getFullYear()+"-"+m+"-"+dd;
+  refreshSession();
+})();
+</script>
+</body>
+</html>
